@@ -26,12 +26,34 @@ export function createQuestBoard(initialQuests = []) {
       return currentStreak;
     },
 
-    completeQuest(questId) {
-      const quest = quests.find((candidate) => candidate.id === questId);
+    previewQuestReward(questId) {
+      const quest = findQuest(quests, questId);
 
-      if (!quest) {
-        throw new Error(`Unknown quest: ${questId}`);
+      if (quest.completed) {
+        return {
+          quest: copyQuest(quest),
+          baseXpAwarded: 0,
+          streakBonusAwarded: 0,
+          xpAwarded: 0,
+          projectedStreak: currentStreak,
+        };
       }
+
+      const projectedStreak = currentStreak + 1;
+      const baseXpAwarded = quest.xp;
+      const streakBonusAwarded = currentStreak * streakBonusXp;
+
+      return {
+        quest: copyQuest(quest),
+        baseXpAwarded,
+        streakBonusAwarded,
+        xpAwarded: baseXpAwarded + streakBonusAwarded,
+        projectedStreak,
+      };
+    },
+
+    completeQuest(questId) {
+      const quest = findQuest(quests, questId);
 
       let baseXpAwarded = 0;
       let streakBonusAwarded = 0;
@@ -56,6 +78,16 @@ export function createQuestBoard(initialQuests = []) {
       };
     },
   };
+}
+
+function findQuest(quests, questId) {
+  const quest = quests.find((candidate) => candidate.id === questId);
+
+  if (!quest) {
+    throw new Error(`Unknown quest: ${questId}`);
+  }
+
+  return quest;
 }
 
 function copyQuest(quest) {

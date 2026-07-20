@@ -131,6 +131,57 @@ test("quest completions build a streak and award escalating bonus XP", () => {
   assert.equal(board.getTotalXp(), 185);
 });
 
+test("quest reward previews show the next streak-adjusted claim value", () => {
+  const board = createQuestBoard([
+    { id: "gather-herbs", title: "Gather herbs", xp: 25 },
+    { id: "map-cave", title: "Map the cave", xp: 40 },
+  ]);
+
+  assert.deepEqual(board.previewQuestReward("gather-herbs"), {
+    quest: {
+      id: "gather-herbs",
+      title: "Gather herbs",
+      xp: 25,
+      priority: "normal",
+      completed: false,
+    },
+    baseXpAwarded: 25,
+    streakBonusAwarded: 0,
+    xpAwarded: 25,
+    projectedStreak: 1,
+  });
+
+  board.completeQuest("gather-herbs");
+
+  assert.deepEqual(board.previewQuestReward("map-cave"), {
+    quest: {
+      id: "map-cave",
+      title: "Map the cave",
+      xp: 40,
+      priority: "normal",
+      completed: false,
+    },
+    baseXpAwarded: 40,
+    streakBonusAwarded: 10,
+    xpAwarded: 50,
+    projectedStreak: 2,
+  });
+
+  assert.deepEqual(board.previewQuestReward("gather-herbs"), {
+    quest: {
+      id: "gather-herbs",
+      title: "Gather herbs",
+      xp: 25,
+      priority: "normal",
+      completed: true,
+    },
+    baseXpAwarded: 0,
+    streakBonusAwarded: 0,
+    xpAwarded: 0,
+    projectedStreak: 1,
+  });
+});
+
 test("completed quests do not increase streak or award duplicate bonus XP", () => {
   const board = createQuestBoard([
     { id: "gather-herbs", title: "Gather herbs", xp: 25 },

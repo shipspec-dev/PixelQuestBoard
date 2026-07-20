@@ -226,6 +226,25 @@ h1 {
   background: #b94f4f;
 }
 
+.reward-preview {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 8px;
+  border: 2px solid #9eb6d8;
+  border-radius: 4px;
+  color: #243a62;
+  background: #edf5ff;
+  font-size: 0.76rem;
+  font-weight: 850;
+}
+
+.quest-card.is-complete .reward-preview {
+  border-color: #90bf8b;
+  color: var(--green-dark);
+  background: #f7fff3;
+}
+
 .quest-action {
   min-width: 138px;
   min-height: 44px;
