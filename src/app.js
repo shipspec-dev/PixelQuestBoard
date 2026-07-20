@@ -20,13 +20,26 @@ const starterQuests = [
   },
 ];
 
-const questList = document.querySelector("#quest-list");
-const totalXp = document.querySelector("#total-xp");
-const progressLabel = document.querySelector("#progress-label");
-const progressFill = document.querySelector("#progress-fill");
-const streakLabel = document.querySelector("#streak-label");
-const rankLabel = document.querySelector("#rank-label");
-const statusMessage = document.querySelector("#status-message");
+/**
+ * Look up a required element, failing loudly if the markup is missing it.
+ * @param {string} selector
+ * @returns {HTMLElement}
+ */
+function requireElement(selector) {
+  const element = document.querySelector(selector);
+  if (!(element instanceof HTMLElement)) {
+    throw new Error(`Missing required element: ${selector}`);
+  }
+  return element;
+}
+
+const questList = requireElement("#quest-list");
+const totalXp = requireElement("#total-xp");
+const progressLabel = requireElement("#progress-label");
+const progressFill = requireElement("#progress-fill");
+const streakLabel = requireElement("#streak-label");
+const rankLabel = requireElement("#rank-label");
+const statusMessage = requireElement("#status-message");
 
 init();
 
@@ -35,9 +48,11 @@ async function init() {
   const board = createQuestBoard(starterQuests);
 
   questList.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-quest-id]");
+    const target = event.target;
+    const button =
+      target instanceof Element ? target.closest("[data-quest-id]") : null;
 
-    if (!button) {
+    if (!(button instanceof HTMLElement)) {
       return;
     }
 
@@ -68,17 +83,17 @@ function render(board, message) {
   const completionPercent =
     quests.length === 0 ? 0 : Math.round((completedCount / quests.length) * 100);
 
-  totalXp.textContent = board.getTotalXp();
+  totalXp.textContent = `${board.getTotalXp()}`;
   progressLabel.textContent = `${completedCount} of ${quests.length} quests complete`;
   streakLabel.textContent = `Streak: ${board.getCurrentStreak()}`;
   progressFill.style.width = `${completionPercent}%`;
   rankLabel.textContent = `Rank: ${getRank(board.getTotalXp(), completedCount, quests.length)}`;
   statusMessage.textContent = message;
 
-  questList.replaceChildren(...quests.map(createQuestElement));
+  questList.replaceChildren(...quests.map((quest) => createQuestElement(board, quest)));
 }
 
-function createQuestElement(quest) {
+function createQuestElement(board, quest) {
   const card = document.createElement("article");
   card.className = `quest-card${quest.completed ? " is-complete" : ""}`;
 
@@ -101,7 +116,11 @@ function createQuestElement(quest) {
   const xpLabel = document.createElement("span");
   xpLabel.textContent = xpText;
 
-  meta.append(priority, xpLabel);
+  const rewardLabel = document.createElement("span");
+  rewardLabel.className = "reward-preview";
+  rewardLabel.textContent = formatRewardPreview(board.previewQuestReward(quest.id));
+
+  meta.append(priority, xpLabel, rewardLabel);
 
   const button = document.createElement("button");
   button.className = "quest-action";
@@ -130,6 +149,18 @@ function formatCompletionMessage(result) {
 
 function formatPriority(priority) {
   return priority.charAt(0).toUpperCase() + priority.slice(1);
+}
+
+function formatRewardPreview(reward) {
+  if (reward.xpAwarded === 0) {
+    return "Reward claimed";
+  }
+
+  if (reward.streakBonusAwarded > 0) {
+    return `Next claim: ${reward.xpAwarded} XP`;
+  }
+
+  return "No streak bonus yet";
 }
 
 function getRank(xp, completedCount, totalCount) {
@@ -178,12 +209,34 @@ function createQuestBoardForFileOpen(initialQuests = []) {
       return currentStreak;
     },
 
-    completeQuest(questId) {
-      const quest = quests.find((candidate) => candidate.id === questId);
+    previewQuestReward(questId) {
+      const quest = findQuest(quests, questId);
 
-      if (!quest) {
-        throw new Error(`Unknown quest: ${questId}`);
+      if (quest.completed) {
+        return {
+          quest: copyQuest(quest),
+          baseXpAwarded: 0,
+          streakBonusAwarded: 0,
+          xpAwarded: 0,
+          projectedStreak: currentStreak,
+        };
       }
+
+      const projectedStreak = currentStreak + 1;
+      const baseXpAwarded = quest.xp;
+      const streakBonusAwarded = currentStreak * streakBonusXp;
+
+      return {
+        quest: copyQuest(quest),
+        baseXpAwarded,
+        streakBonusAwarded,
+        xpAwarded: baseXpAwarded + streakBonusAwarded,
+        projectedStreak,
+      };
+    },
+
+    completeQuest(questId) {
+      const quest = findQuest(quests, questId);
 
       let baseXpAwarded = 0;
       let streakBonusAwarded = 0;
@@ -208,6 +261,16 @@ function createQuestBoardForFileOpen(initialQuests = []) {
       };
     },
   };
+}
+
+function findQuest(quests, questId) {
+  const quest = quests.find((candidate) => candidate.id === questId);
+
+  if (!quest) {
+    throw new Error(`Unknown quest: ${questId}`);
+  }
+
+  return quest;
 }
 
 function copyQuest(quest) {

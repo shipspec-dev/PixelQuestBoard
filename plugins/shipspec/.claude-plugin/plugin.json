@@ -1,0 +1,12 @@
+{
+  "name": "shipspec",
+  "description": "Spec-driven delivery protocol for humans and AI agents: role agents, a gsd workflow skill, and a verification gate wired to .gsd/workflow.json.",
+  "version": "0.1.0",
+  "author": {
+    "name": "ShipSpec"
+  },
+  "homepage": "https://github.com/shipspec-dev/ShipSpec",
+  "repository": "https://github.com/shipspec-dev/ShipSpec",
+  "license": "MIT",
+  "keywords": ["spec-driven", "workflow", "agents", "verification", "gsd"]
+}

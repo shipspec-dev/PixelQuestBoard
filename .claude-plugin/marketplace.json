@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "shipspec",
+  "owner": {
+    "name": "ShipSpec"
+  },
+  "description": "ShipSpec — the shared delivery protocol for humans and AI agents.",
+  "plugins": [
+    {
+      "name": "shipspec",
+      "source": "./plugins/shipspec",
+      "description": "Spec-driven delivery protocol: role agents (planner/builder/tester/reviewer/release), a gsd workflow skill, and a verification gate that blocks commits until your .gsd/workflow.json checks pass.",
+      "category": "workflow",
+      "keywords": ["spec-driven", "workflow", "agents", "verification", "gsd", "delivery"]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Add tiny demo polish",
+  "slug": "add-tiny-demo-polish",
+  "request": "Add tiny demo polish",
+  "phase": "planning-ready",
+  "risk": {
+    "level": "medium",
+    "reasons": [
+      "Verification evidence missing",
+      "ready validation failing",
+      "next action pending: gsd operate"
+    ]
+  },
+  "nextAction": {
+    "command": "open .gsd/prompts/add-tiny-demo-polish.md",
+    "reason": "Mission prompt and context pack are ready for an AI coding pass.",
+    "otherCommands": [
+      "open .gsd/packs/add-tiny-demo-polish.md",
+      "gsd ui"
+    ]
+  },
+  "validation": {
+    "spec": "pass",
+    "ready": "not-run",
+    "errors": []
+  },
+  "artifacts": {
+    "mission": ".gsd/missions/add-tiny-demo-polish.md",
+    "missionJson": ".gsd/missions/add-tiny-demo-polish.json",
+    "reasoning": ".gsd/reasoning/add-tiny-demo-polish.md",
+    "prompt": ".gsd/prompts/add-tiny-demo-polish.md",
+    "pack": ".gsd/packs/add-tiny-demo-polish.md",
+    "report": null,
+    "reflection": null,
+    "ui": ".gsd/ui/index.html"
+  },
+  "safety": {
+    "localOnly": true,
+    "externalActions": false,
+    "destructiveActions": false,
+    "deployment": false,
+    "maxLoops": 1
+  },
+  "generatedAt": "2026-06-24T16:20:10.847Z"
+}

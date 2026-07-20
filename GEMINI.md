@@ -1,3 +1,5 @@
+<!-- GENERATED from .gsd/agent-instructions.md by scripts/sync-agent-docs.mjs. Do not edit directly; run `npm run sync:agents`. -->
+
 # ShipSpec Agent Instructions
 
 Use ShipSpec as the shared delivery protocol for humans and AI agents.
